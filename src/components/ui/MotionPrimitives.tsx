@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useInView, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
+import {
+  motion,
+  useInView,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export const CINEMA_EASE = [0.22, 1, 0.36, 1] as const;
@@ -23,7 +30,7 @@ export function StaggerContainer({
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: 0.055,
+            staggerChildren: 0.06,
             delayChildren: delay,
           },
         },
@@ -45,12 +52,13 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 14, scale: 0.985 },
+        hidden: { opacity: 0, y: 18, scale: 0.97, filter: "blur(4px)" },
         visible: {
           opacity: 1,
           y: 0,
           scale: 1,
-          transition: { duration: 0.48, ease: CINEMA_EASE },
+          filter: "blur(0px)",
+          transition: { duration: 0.52, ease: CINEMA_EASE },
         },
       }}
       className={className}
@@ -71,8 +79,8 @@ export function SpotlightCard({
   onClick?: () => void;
   hoverLift?: boolean;
 }) {
-  const mouseX = useMotionValue(-300);
-  const mouseY = useMotionValue(-300);
+  const mouseX = useMotionValue(-350);
+  const mouseY = useMotionValue(-350);
 
   function handleMouseMove({ currentTarget, clientX, clientY }: React.MouseEvent<HTMLDivElement>) {
     const { left, top } = currentTarget.getBoundingClientRect();
@@ -81,21 +89,21 @@ export function SpotlightCard({
   }
 
   function handleMouseLeave() {
-    mouseX.set(-300);
-    mouseY.set(-300);
+    mouseX.set(-350);
+    mouseY.set(-350);
   }
 
-  const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(37, 99, 235, 0.085), transparent 80%)`;
+  const spotlightBg = useMotionTemplate`radial-gradient(340px circle at ${mouseX}px ${mouseY}px, rgba(37, 99, 235, 0.12), transparent 80%)`;
 
   return (
     <motion.div
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
-      whileHover={hoverLift ? { y: -2, transition: { duration: 0.2, ease: CINEMA_EASE } } : undefined}
-      whileTap={onClick ? { scale: 0.992 } : undefined}
+      whileHover={hoverLift ? { y: -3, transition: { duration: 0.22, ease: CINEMA_EASE } } : undefined}
+      whileTap={onClick ? { scale: 0.99 } : undefined}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-card backdrop-blur-sm transition-colors duration-200 hover:border-slate-300/90 dark:border-slate-800/90 dark:bg-slate-900/90 dark:hover:border-slate-700",
+        "group relative overflow-hidden rounded-2xl border border-slate-200/85 bg-white/95 shadow-card backdrop-blur-md transition-colors duration-200 hover:border-brand-300/70 dark:border-slate-800/90 dark:bg-slate-900/90 dark:hover:border-brand-700/60",
         className
       )}
     >
@@ -104,6 +112,111 @@ export function SpotlightCard({
         style={{ background: spotlightBg }}
       />
       <div className="relative z-10 h-full">{children}</div>
+    </motion.div>
+  );
+}
+
+export function Tilt3DCard({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const glareX = useMotionValue(50);
+  const glareY = useMotionValue(50);
+
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [6, -6]), {
+    stiffness: 260,
+    damping: 24,
+  });
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-6, 6]), {
+    stiffness: 260,
+    damping: 24,
+  });
+
+  const glareBg = useMotionTemplate`radial-gradient(260px circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.18), transparent 75%)`;
+
+  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    x.set(px - 0.5);
+    y.set(py - 0.5);
+    glareX.set(px * 100);
+    glareY.set(py * 100);
+  }
+
+  function handleMouseLeave() {
+    x.set(0);
+    y.set(0);
+  }
+
+  return (
+    <div style={{ perspective: 1000 }} className="h-full">
+      <motion.div
+        ref={ref}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        whileHover={{ y: -4, transition: { duration: 0.22, ease: CINEMA_EASE } }}
+        className={cn(
+          "group relative h-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-card backdrop-blur-md transition-colors duration-200 hover:border-brand-300/80 hover:shadow-elevated dark:border-slate-800/90 dark:bg-slate-900/95 dark:hover:border-brand-700/70",
+          className
+        )}
+      >
+        <motion.div
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{ background: glareBg }}
+        />
+        <div className="relative z-10 h-full">{children}</div>
+      </motion.div>
+    </div>
+  );
+}
+
+export function MagneticButton({
+  children,
+  className,
+  onClick,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  onClick?: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useSpring(0, { stiffness: 320, damping: 20 });
+  const y = useSpring(0, { stiffness: 320, damping: 20 });
+
+  function handleMove(e: React.MouseEvent<HTMLDivElement>) {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.22;
+    const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
+    x.set(dx);
+    y.set(dy);
+  }
+
+  function handleLeave() {
+    x.set(0);
+    y.set(0);
+  }
+
+  return (
+    <motion.div
+      ref={ref}
+      style={{ x, y }}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      whileTap={{ scale: 0.96 }}
+      onClick={onClick}
+      className={cn("inline-block", className)}
+    >
+      {children}
     </motion.div>
   );
 }
@@ -169,11 +282,11 @@ export function AnimatedProgressBar({
       <motion.div
         initial={{ width: 0 }}
         animate={{ width: `${clamped}%` }}
-        transition={{ duration: 0.9, ease: CINEMA_EASE }}
+        transition={{ duration: 0.95, ease: CINEMA_EASE }}
         className={cn("relative h-full overflow-hidden rounded-full", colorClass)}
       >
         {shimmer && (
-          <div className="animate-shimmer absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+          <div className="animate-shimmer absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
         )}
       </motion.div>
     </div>
@@ -182,8 +295,8 @@ export function AnimatedProgressBar({
 
 export function RadialRing({
   percent,
-  size = 48,
-  strokeWidth = 4.5,
+  size = 56,
+  strokeWidth = 5,
   color = "#2563eb",
 }: {
   percent: number;
@@ -217,8 +330,68 @@ export function RadialRing({
         strokeDasharray={circumference}
         initial={{ strokeDashoffset: circumference }}
         animate={{ strokeDashoffset: circumference - (clamped / 100) * circumference }}
-        transition={{ duration: 1.1, ease: CINEMA_EASE }}
+        transition={{ duration: 1.15, ease: CINEMA_EASE }}
       />
     </svg>
+  );
+}
+
+export function MiniSparkline({
+  values,
+  color = "#2563eb",
+}: {
+  values: number[];
+  color?: string;
+}) {
+  const w = 96;
+  const h = 32;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = Math.max(1, max - min);
+
+  const d = values
+    .map((v, i) => {
+      const px = (i / Math.max(1, values.length - 1)) * w;
+      const py = h - 4 - ((v - min) / range) * (h - 8);
+      return `${i === 0 ? "M" : "L"} ${px.toFixed(1)} ${py.toFixed(1)}`;
+    })
+    .join(" ");
+
+  return (
+    <svg width={w} height={h} className="overflow-visible">
+      <motion.path
+        d={d}
+        pathLength={1}
+        strokeDasharray="1"
+        fill="none"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        initial={{ strokeDashoffset: 1 }}
+        animate={{ strokeDashoffset: 0 }}
+        transition={{ duration: 1, ease: CINEMA_EASE }}
+      />
+    </svg>
+  );
+}
+
+export function LiveEqualizer() {
+  return (
+    <div className="flex h-3.5 items-end gap-0.5">
+      {[0.4, 0.9, 0.6, 1].map((delay, i) => (
+        <motion.span
+          key={i}
+          animate={{ height: ["30%", "100%", "45%", "85%", "30%"] }}
+          transition={{
+            duration: 1.4,
+            repeat: Infinity,
+            delay: delay * 0.35,
+            ease: "easeInOut",
+          }}
+          className="w-0.5 rounded-full bg-emerald-500"
+        />
+      ))}
+    </div>
   );
 }

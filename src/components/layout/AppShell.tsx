@@ -27,8 +27,9 @@ import {
 import { useSchool } from "@/context/SchoolContext";
 import { cn } from "@/lib/utils";
 import { CommandPalette } from "./CommandPalette";
+import { FloatingDock } from "./FloatingDock";
 import { ToastContainer } from "../ui/ToastContainer";
-import { CINEMA_EASE } from "../ui/MotionPrimitives";
+import { CINEMA_EASE, LiveEqualizer } from "../ui/MotionPrimitives";
 
 const NAV_GROUPS = [
   {
@@ -60,11 +61,13 @@ const NAV_GROUPS = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { settings, theme, toggleTheme, setCommandPaletteOpen, invoices, announcements } = useSchool();
+  const { settings, theme, toggleTheme, setCommandPaletteOpen, invoices, announcements, classes } =
+    useSchool();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [clock, setClock] = useState("08:45");
+  const [islandExpanded, setIslandExpanded] = useState(false);
+  const [clock, setClock] = useState("08:45:12");
 
   useEffect(() => {
     const updateClock = () => {
@@ -73,11 +76,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         now.toLocaleTimeString("fr-FR", {
           hour: "2-digit",
           minute: "2-digit",
+          second: "2-digit",
         })
       );
     };
     updateClock();
-    const timer = setInterval(updateClock, 30000);
+    const timer = setInterval(updateClock, 1000);
     return () => clearInterval(timer);
   }, []);
 
@@ -91,11 +95,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const SidebarContent = (isMobile = false) => (
     <div className="flex h-full flex-col justify-between bg-white/95 backdrop-blur-xl dark:bg-slate-900/95">
       <div>
-        {/* Brand Header */}
         <div className="flex h-16 items-center justify-between border-b border-slate-200/80 px-4 dark:border-slate-800/80">
           <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
             <motion.div
-              whileHover={{ rotate: -6, scale: 1.05 }}
+              whileHover={{ rotate: -8, scale: 1.06 }}
               transition={{ type: "spring", stiffness: 400, damping: 20 }}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-700 text-white shadow-sm"
             >
@@ -136,7 +139,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </div>
 
-        {/* Navigation Groups */}
         <nav className="space-y-5 px-3 py-4">
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
@@ -173,7 +175,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <motion.span
                           layoutId={isMobile ? "sidebar-rail-mobile" : "sidebar-rail-desktop"}
                           transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                          className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-brand-600 dark:bg-brand-400"
+                          className="absolute bottom-2 left-0 top-2 w-0.5 rounded-full bg-brand-600 dark:bg-brand-400"
                         />
                       )}
                       <Icon
@@ -196,25 +198,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       </div>
 
-      {/* Live Campus Pulse & Director Profile */}
       <div className="space-y-2.5 border-t border-slate-200/80 p-3 dark:border-slate-800/80">
-        {(!collapsed || isMobile) && (
-          <div className="flex items-center justify-between rounded-xl border border-emerald-200/60 bg-emerald-50/50 px-3 py-2 dark:border-emerald-900/50 dark:bg-emerald-950/30">
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
-                Campus actif
-              </span>
-            </div>
-            <span className="font-mono text-[11px] font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
-              {clock}
-            </span>
-          </div>
-        )}
-
         <div
           className={cn(
             "flex items-center gap-2.5 rounded-xl bg-slate-50 p-2 dark:bg-slate-800/60",
@@ -244,7 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         {/* Desktop Sidebar */}
         <motion.aside
-          animate={{ width: collapsed ? 76 : 260 }}
+          animate={{ width: collapsed ? 76 : 256 }}
           transition={{ duration: 0.28, ease: CINEMA_EASE }}
           className="no-print sticky top-0 hidden h-screen shrink-0 overflow-hidden border-r border-slate-200/80 dark:border-slate-800/80 lg:block"
         >
@@ -277,7 +261,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Main Content Area */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Top Bar */}
+          {/* Top Bar with Dynamic Island Live Pill */}
           <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/70 bg-white/80 px-4 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-900/80 sm:px-6">
             <div className="flex items-center gap-3">
               <button
@@ -294,9 +278,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="hidden text-slate-300 dark:text-slate-700 sm:inline">/</span>
                 <motion.h1
                   key={currentNavLabel}
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.22, ease: CINEMA_EASE }}
+                  initial={{ opacity: 0, y: -5, filter: "blur(3px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ duration: 0.25, ease: CINEMA_EASE }}
                   className="font-semibold tracking-tight text-slate-900 dark:text-slate-100"
                 >
                   {currentNavLabel}
@@ -304,8 +288,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
 
+            {/* Center Dynamic Island Pill */}
+            <motion.div
+              layout
+              onClick={() => setIslandExpanded((e) => !e)}
+              transition={{ type: "spring", stiffness: 380, damping: 28 }}
+              className="hidden cursor-pointer items-center gap-3 rounded-full border border-slate-200/90 bg-slate-950 px-3.5 py-1.5 text-white shadow-elevated dark:border-slate-700/80 dark:bg-slate-950 xl:flex"
+            >
+              <LiveEqualizer />
+              <span className="text-[11px] font-semibold tracking-tight">Campus en direct</span>
+              <span className="h-3 w-px bg-slate-700" />
+              <span className="font-mono text-[11px] text-emerald-400 tabular-nums">{clock}</span>
+              <AnimatePresence>
+                {islandExpanded && (
+                  <motion.div
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: "auto" }}
+                    exit={{ opacity: 0, width: 0 }}
+                    className="flex items-center gap-2 overflow-hidden whitespace-nowrap text-[11px] text-slate-300"
+                  >
+                    <span className="h-3 w-px bg-slate-700" />
+                    <span>{classes.length} classes actives</span>
+                    <span className="h-3 w-px bg-slate-700" />
+                    <span className="text-amber-400">{totalAlerts} alerte(s)</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+
             <div className="flex items-center gap-2">
-              {/* Command Palette Trigger */}
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
@@ -313,13 +324,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/90 px-3 py-1.5 text-xs text-slate-500 transition-colors hover:border-slate-300 hover:bg-white dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-400 dark:hover:border-slate-600"
               >
                 <Search className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Recherche rapide...</span>
+                <span className="hidden sm:inline">Recherche...</span>
                 <kbd className="hidden rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-400 dark:border-slate-700 dark:bg-slate-900 sm:inline">
                   ⌘K
                 </kbd>
               </motion.button>
 
-              {/* Notifications */}
               <div className="relative">
                 <motion.button
                   whileTap={{ scale: 0.94 }}
@@ -382,7 +392,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </AnimatePresence>
               </div>
 
-              {/* Theme Toggle */}
               <motion.button
                 whileTap={{ scale: 0.92, rotate: 15 }}
                 onClick={toggleTheme}
@@ -404,19 +413,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          {/* Page Body with Cinema Transition */}
-          <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6 lg:p-8">
+          {/* Page Body */}
+          <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 pb-24 sm:p-6 sm:pb-28 lg:p-8 lg:pb-28">
             <motion.div
               key={pathname}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.36, ease: CINEMA_EASE }}
+              initial={{ opacity: 0, y: 14, filter: "blur(5px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 0.38, ease: CINEMA_EASE }}
             >
               {children}
             </motion.div>
           </main>
         </div>
 
+        <FloatingDock />
         <CommandPalette />
         <ToastContainer />
       </div>
