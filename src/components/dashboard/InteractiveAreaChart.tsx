@@ -185,16 +185,18 @@ export function InteractiveAreaChart() {
             transition={{ duration: 0.6, ease: CINEMA_EASE }}
           />
 
-          {/* Animated Curve */}
+          {/* Animated Curve using SVG pathLength=1 + strokeDashoffset */}
           <motion.path
             key={`line-${metric}-${period}`}
             d={linePath}
+            pathLength={1}
+            strokeDasharray="1"
             fill="none"
             stroke={strokeColor}
             strokeWidth={2.75}
             strokeLinecap="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
+            initial={{ strokeDashoffset: 1 }}
+            animate={{ strokeDashoffset: 0 }}
             transition={{ duration: 0.95, ease: CINEMA_EASE }}
           />
 

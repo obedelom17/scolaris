@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { CheckCheck, Clock, UserCheck, UserX } from "lucide-react";
 import { useSchool } from "@/context/SchoolContext";
@@ -25,12 +25,15 @@ export default function AttendancePage() {
     [students, selectedClassId]
   );
 
-  const getStatusForStudent = (studentId: string): AttendanceStatus => {
-    const rec = attendance.find(
-      (r) => r.date === selectedDate && r.classId === selectedClassId && r.studentId === studentId
-    );
-    return rec?.status || "Présent";
-  };
+  const getStatusForStudent = useCallback(
+    (studentId: string): AttendanceStatus => {
+      const rec = attendance.find(
+        (r) => r.date === selectedDate && r.classId === selectedClassId && r.studentId === studentId
+      );
+      return rec?.status || "Présent";
+    },
+    [attendance, selectedDate, selectedClassId]
+  );
 
   const stats = useMemo(() => {
     let present = 0;
@@ -43,7 +46,7 @@ export default function AttendancePage() {
       else if (st === "Retard") late++;
     });
     return { present, absent, late, total: classStudents.length };
-  }, [classStudents, attendance, selectedDate, selectedClassId]);
+  }, [classStudents, getStatusForStudent]);
 
   const markAllPresent = () => {
     classStudents.forEach((s) => markAttendance(selectedDate, selectedClassId, s.id, "Présent"));
