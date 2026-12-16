@@ -2,22 +2,17 @@
 
 import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Download,
-  Mail,
-  MapPin,
-  Phone,
-  Plus,
-  Search,
-  Trash2,
-  User,
-  X,
-} from "lucide-react";
+import { Download, Mail, MapPin, Phone, Plus, Search, Trash2, User, X } from "lucide-react";
 import { useSchool } from "@/context/SchoolContext";
 import { Gender, Student, StudentStatus } from "@/types/school";
 import { exportToCsv, formatCurrency, formatDateFr, getInitials } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
+import {
+  AnimatedProgressBar,
+  CINEMA_EASE,
+  SpotlightCard,
+} from "@/components/ui/MotionPrimitives";
 
 export default function StudentsPage() {
   const { students, classes, settings, addStudent, updateStudent, deleteStudent } = useSchool();
@@ -104,7 +99,6 @@ export default function StudentsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -115,63 +109,69 @@ export default function StudentsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
+          <motion.button
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
             onClick={handleExport}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-subtle transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-subtle transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
           >
             <Download className="h-3.5 w-3.5" />
             Exporter CSV
-          </button>
-          <button
+          </motion.button>
+          <motion.button
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
           >
             <Plus className="h-3.5 w-3.5" />
             Inscrire un élève
-          </button>
+          </motion.button>
         </div>
       </div>
 
       {/* Filters Toolbar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher par nom, matricule ou tuteur..."
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-          />
+      <SpotlightCard className="p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Rechercher par nom, matricule ou tuteur..."
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <select
+              value={classFilter}
+              onChange={(e) => setClassFilter(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <option value="all">Toutes les classes</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <option value="all">Tous les statuts</option>
+              <option value="Actif">Actif</option>
+              <option value="Boursier">Boursier</option>
+              <option value="En attente">En attente</option>
+              <option value="Suspendu">Suspendu</option>
+            </select>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <select
-            value={classFilter}
-            onChange={(e) => setClassFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-          >
-            <option value="all">Toutes les classes</option>
-            {classes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-          >
-            <option value="all">Tous les statuts</option>
-            <option value="Actif">Actif</option>
-            <option value="Boursier">Boursier</option>
-            <option value="En attente">En attente</option>
-            <option value="Suspendu">Suspendu</option>
-          </select>
-        </div>
-      </div>
+      </SpotlightCard>
 
       {/* Students Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900">
+      <SpotlightCard>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
@@ -185,100 +185,106 @@ export default function StudentsPage() {
                 <th className="px-4 py-3 font-semibold">Statut</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-sm text-slate-500">
-                    Aucun élève ne correspond aux critères sélectionnés.
-                  </td>
-                </tr>
-              ) : (
-                filtered.map((student) => {
-                  const cls = classes.find((c) => c.id === student.classId);
-                  const tuitionPct = Math.round(
-                    (student.tuitionPaid / Math.max(1, student.tuitionTotal)) * 100
-                  );
-                  return (
-                    <tr
-                      key={student.id}
-                      onClick={() => setSelectedStudent(student)}
-                      className="cursor-pointer transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/50"
-                    >
-                      <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 dark:bg-brand-950 dark:text-brand-300">
-                            {getInitials(student.firstName, student.lastName)}
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <AnimatePresence mode="popLayout">
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-12 text-center text-sm text-slate-500">
+                      Aucun élève ne correspond aux critères sélectionnés.
+                    </td>
+                  </tr>
+                ) : (
+                  filtered.map((student, idx) => {
+                    const cls = classes.find((c) => c.id === student.classId);
+                    const tuitionPct = Math.round(
+                      (student.tuitionPaid / Math.max(1, student.tuitionTotal)) * 100
+                    );
+                    return (
+                      <motion.tr
+                        key={student.id}
+                        layout
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.98 }}
+                        transition={{ delay: Math.min(idx * 0.03, 0.25), duration: 0.3, ease: CINEMA_EASE }}
+                        onClick={() => setSelectedStudent(student)}
+                        className="group cursor-pointer transition-colors hover:bg-slate-50/90 dark:hover:bg-slate-800/50"
+                      >
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-xs font-bold text-brand-700 transition-transform group-hover:scale-105 dark:bg-brand-950 dark:text-brand-300">
+                              {getInitials(student.firstName, student.lastName)}
+                            </div>
+                            <div>
+                              <p className="font-semibold text-slate-900 dark:text-slate-100">
+                                {student.firstName} {student.lastName}
+                              </p>
+                              <p className="font-mono text-[11px] text-slate-400">
+                                {student.matricule}
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="font-semibold text-slate-900 dark:text-slate-100">
-                              {student.firstName} {student.lastName}
-                            </p>
-                            <p className="font-mono text-[11px] text-slate-400">
-                              {student.matricule}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5 font-medium text-slate-700 dark:text-slate-300">
-                        {cls?.name || "—"}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <p className="font-medium text-slate-800 dark:text-slate-200">
-                          {student.guardianName}
-                        </p>
-                        <p className="font-mono text-[11px] text-slate-400">
-                          {student.guardianPhone}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3.5 font-mono font-semibold text-slate-900 tabular-nums dark:text-slate-100">
-                        {student.gpa.toFixed(1)}/20
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-slate-600 tabular-nums dark:text-slate-300">
-                        {student.attendanceRate}%
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <div className="w-24">
-                          <div className="flex justify-between font-mono text-[10px] text-slate-500">
-                            <span>{tuitionPct}%</span>
-                          </div>
-                          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                            <div
-                              className={`h-full rounded-full ${
+                        </td>
+                        <td className="px-4 py-3.5 font-medium text-slate-700 dark:text-slate-300">
+                          {cls?.name || "—"}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <p className="font-medium text-slate-800 dark:text-slate-200">
+                            {student.guardianName}
+                          </p>
+                          <p className="font-mono text-[11px] text-slate-400">
+                            {student.guardianPhone}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3.5 font-mono font-semibold text-slate-900 tabular-nums dark:text-slate-100">
+                          {student.gpa.toFixed(1)}/20
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-slate-600 tabular-nums dark:text-slate-300">
+                          {student.attendanceRate}%
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="w-24">
+                            <div className="mb-1 flex justify-between font-mono text-[10px] text-slate-500">
+                              <span>{tuitionPct}%</span>
+                            </div>
+                            <AnimatedProgressBar
+                              percent={tuitionPct}
+                              heightClass="h-1.5"
+                              colorClass={
                                 tuitionPct >= 100
                                   ? "bg-emerald-500"
                                   : tuitionPct >= 50
                                   ? "bg-brand-500"
                                   : "bg-amber-500"
-                              }`}
-                              style={{ width: `${Math.min(100, tuitionPct)}%` }}
+                              }
                             />
                           </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <Badge
-                          dot
-                          variant={
-                            student.status === "Actif"
-                              ? "emerald"
-                              : student.status === "Boursier"
-                              ? "blue"
-                              : student.status === "En attente"
-                              ? "amber"
-                              : "rose"
-                          }
-                        >
-                          {student.status}
-                        </Badge>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <Badge
+                            dot
+                            variant={
+                              student.status === "Actif"
+                                ? "emerald"
+                                : student.status === "Boursier"
+                                ? "blue"
+                                : student.status === "En attente"
+                                ? "amber"
+                                : "rose"
+                            }
+                          >
+                            {student.status}
+                          </Badge>
+                        </td>
+                      </motion.tr>
+                    );
+                  })
+                )}
+              </AnimatePresence>
             </tbody>
           </table>
         </div>
-      </div>
+      </SpotlightCard>
 
       {/* Slide-over Student Detail Drawer */}
       <AnimatePresence>
@@ -289,7 +295,7 @@ export default function StudentsPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedStudent(null)}
-              className="fixed inset-0 bg-slate-950/40 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-slate-950/45 backdrop-blur-[2px]"
             />
             <motion.aside
               initial={{ x: "100%" }}
@@ -300,7 +306,7 @@ export default function StudentsPage() {
             >
               <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-sm font-bold text-white">
                     {getInitials(activeDrawerStudent.firstName, activeDrawerStudent.lastName)}
                   </div>
                   <div>
@@ -322,19 +328,19 @@ export default function StudentsPage() {
 
               <div className="flex-1 space-y-6 overflow-y-auto p-6">
                 <div className="grid grid-cols-3 gap-3">
-                  <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-800/50">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-800/50">
                     <p className="text-[11px] text-slate-500">Moyenne</p>
                     <p className="mt-1 font-mono text-lg font-bold text-slate-900 dark:text-white">
                       {activeDrawerStudent.gpa.toFixed(1)}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-800/50">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-800/50">
                     <p className="text-[11px] text-slate-500">Présence</p>
                     <p className="mt-1 font-mono text-lg font-bold text-emerald-600">
                       {activeDrawerStudent.attendanceRate}%
                     </p>
                   </div>
-                  <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-800/50">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-800/50">
                     <p className="text-[11px] text-slate-500">Classe</p>
                     <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
                       {classes.find((c) => c.id === activeDrawerStudent.classId)?.name}
@@ -405,7 +411,7 @@ export default function StudentsPage() {
                         status: e.target.value as StudentStatus,
                       })
                     }
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                   >
                     <option value="Actif">Actif</option>
                     <option value="Boursier">Boursier</option>
@@ -421,7 +427,7 @@ export default function StudentsPage() {
                     deleteStudent(activeDrawerStudent.id);
                     setSelectedStudent(null);
                   }}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Retirer l&apos;élève du registre

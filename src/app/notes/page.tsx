@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import { FileText, Printer } from "lucide-react";
 import { useSchool } from "@/context/SchoolContext";
 import { calculateWeightedAverage, getAppreciationFromGrade } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { Student } from "@/types/school";
+import { CINEMA_EASE, SpotlightCard } from "@/components/ui/MotionPrimitives";
 
 const SUBJECTS = ["Mathématiques", "Physique-Chimie", "Français", "Anglais", "SVT", "Histoire-Géo"];
 
@@ -52,51 +54,53 @@ export default function GradesPage() {
       </div>
 
       {/* Filters */}
-      <div className="no-print grid grid-cols-1 gap-3 rounded-xl border border-slate-200/80 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-3">
-        <div>
-          <label className="mb-1 block text-[11px] font-medium text-slate-500">Classe</label>
-          <select
-            value={selectedClassId}
-            onChange={(e) => setSelectedClassId(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
-          >
-            {classes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+      <SpotlightCard className="no-print p-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-slate-500">Classe</label>
+            <select
+              value={selectedClassId}
+              onChange={(e) => setSelectedClassId(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
+            >
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-slate-500">Matière</label>
+            <select
+              value={selectedSubject}
+              onChange={(e) => setSelectedSubject(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
+            >
+              {SUBJECTS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-slate-500">Période</label>
+            <select
+              value={trimester}
+              onChange={(e) => setTrimester(Number(e.target.value) as 1 | 2 | 3)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
+            >
+              <option value={1}>1er Trimestre</option>
+              <option value={2}>2ème Trimestre</option>
+              <option value={3}>3ème Trimestre</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label className="mb-1 block text-[11px] font-medium text-slate-500">Matière</label>
-          <select
-            value={selectedSubject}
-            onChange={(e) => setSelectedSubject(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
-          >
-            {SUBJECTS.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="mb-1 block text-[11px] font-medium text-slate-500">Période</label>
-          <select
-            value={trimester}
-            onChange={(e) => setTrimester(Number(e.target.value) as 1 | 2 | 3)}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
-          >
-            <option value={1}>1er Trimestre</option>
-            <option value={2}>2ème Trimestre</option>
-            <option value={3}>3ème Trimestre</option>
-          </select>
-        </div>
-      </div>
+      </SpotlightCard>
 
       {/* Editable Gradebook Table */}
-      <div className="no-print overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900">
+      <SpotlightCard className="no-print">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
@@ -117,12 +121,12 @@ export default function GradesPage() {
                     Aucune note saisie pour {selectedSubject} (Trimestre {trimester}) dans cette classe.
                     <br />
                     <span className="text-xs text-slate-400">
-                      Essayez Tle S1 / Mathématiques ou Physique-Chimie pour voir les notes de démonstration.
+                      Sélectionnez Tle S1 / Mathématiques ou Physique-Chimie pour voir les notes de démonstration.
                     </span>
                   </td>
                 </tr>
               ) : (
-                filteredGrades.map((entry) => {
+                filteredGrades.map((entry, idx) => {
                   const student = students.find((s) => s.id === entry.studentId);
                   if (!student) return null;
                   const avg = calculateWeightedAverage(
@@ -131,7 +135,13 @@ export default function GradesPage() {
                     entry.composition
                   );
                   return (
-                    <tr key={entry.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                    <motion.tr
+                      key={entry.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.04, ease: CINEMA_EASE }}
+                      className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40"
+                    >
                       <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
                         {student.firstName} {student.lastName}
                       </td>
@@ -143,7 +153,7 @@ export default function GradesPage() {
                           max="20"
                           value={entry.devoir1}
                           onChange={(e) => updateGrade(entry.id, "devoir1", Number(e.target.value))}
-                          className="w-20 rounded-md border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-800"
+                          className="w-20 rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-800"
                         />
                       </td>
                       <td className="px-4 py-3">
@@ -154,7 +164,7 @@ export default function GradesPage() {
                           max="20"
                           value={entry.devoir2}
                           onChange={(e) => updateGrade(entry.id, "devoir2", Number(e.target.value))}
-                          className="w-20 rounded-md border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-800"
+                          className="w-20 rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-800"
                         />
                       </td>
                       <td className="px-4 py-3">
@@ -167,7 +177,7 @@ export default function GradesPage() {
                           onChange={(e) =>
                             updateGrade(entry.id, "composition", Number(e.target.value))
                           }
-                          className="w-20 rounded-md border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-800"
+                          className="w-20 rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-800"
                         />
                       </td>
                       <td className="px-4 py-3 font-mono text-sm font-bold text-slate-900 tabular-nums dark:text-white">
@@ -183,42 +193,44 @@ export default function GradesPage() {
                         </Badge>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <button
+                        <motion.button
+                          whileTap={{ scale: 0.95 }}
                           onClick={() => setBulletinStudent(student)}
                           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                           <FileText className="h-3.5 w-3.5" />
                           Bulletin
-                        </button>
+                        </motion.button>
                       </td>
-                    </tr>
+                    </motion.tr>
                   );
                 })
               )}
             </tbody>
           </table>
         </div>
-      </div>
+      </SpotlightCard>
 
-      {/* Quick Class Roster for Bulletin Generation */}
       {classStudents.length > 0 && (
-        <div className="no-print rounded-xl border border-slate-200/80 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900">
+        <SpotlightCard className="no-print p-5">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
             Édition rapide des bulletins de la classe
           </h3>
           <div className="mt-3 flex flex-wrap gap-2">
             {classStudents.map((st) => (
-              <button
+              <motion.button
                 key={st.id}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.97 }}
                 onClick={() => setBulletinStudent(st)}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-300 hover:bg-brand-50/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-300 hover:bg-brand-50/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
                 <FileText className="h-3.5 w-3.5 text-brand-600" />
                 {st.firstName} {st.lastName}
-              </button>
+              </motion.button>
             ))}
           </div>
-        </div>
+        </SpotlightCard>
       )}
 
       {/* Printable Bulletin Modal */}

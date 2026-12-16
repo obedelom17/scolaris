@@ -6,30 +6,48 @@
   :root {
     --bg-canvas: #f8fafc;
     --bg-surface: #ffffff;
-    --border-subtle: #e2e8f0;
+    --border-subtle: rgba(15, 23, 42, 0.08);
     --text-primary: #0f172a;
     --text-secondary: #475569;
+    --dot-color: rgba(15, 23, 42, 0.055);
   }
 
   .dark {
-    --bg-canvas: #090d16;
-    --bg-surface: #111827;
-    --border-subtle: #1f2937;
+    --bg-canvas: #070a11;
+    --bg-surface: #0e131f;
+    --border-subtle: rgba(255, 255, 255, 0.08);
     --text-primary: #f8fafc;
     --text-secondary: #94a3b8;
+    --dot-color: rgba(255, 255, 255, 0.045);
   }
 
   body {
     background-color: var(--bg-canvas);
+    background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+    background-size: 24px 24px;
     color: var(--text-primary);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* Custom subtle scrollbars */
@@ -43,7 +61,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.3);
   border-radius: 9999px;
 }
 
@@ -57,6 +75,7 @@
   }
   body {
     background: #ffffff !important;
+    background-image: none !important;
     color: #000000 !important;
   }
 }

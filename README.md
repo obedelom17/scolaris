@@ -30,4 +30,3 @@ Ouvrez [http://localhost:3000](http://localhost:3000) dans votre navigateur.
 1. Poussez ce dépôt sur GitHub, GitLab ou Bitbucket.
 2. Importez le projet sur [vercel.com/new](https://vercel.com/new).
 3. Vercel détecte automatiquement Next.js et déploie l'application sans configuration supplémentaire.
-# scolaris
